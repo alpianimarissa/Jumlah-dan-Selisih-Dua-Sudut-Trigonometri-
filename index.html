@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Space Quest: Cosmic Trigonometry</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- KaTeX for beautiful math formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #030712;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .font-code {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Neon effects */
+        .neon-border-cyan {
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+            border: 1px solid rgba(6, 182, 212, 0.8);
+        }
+        .neon-border-pink {
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.4);
+            border: 1px solid rgba(236, 72, 153, 0.8);
+        }
+        .neon-text-cyan {
+            text-shadow: 0 0 8px rgba(6, 182, 212, 0.8);
+        }
+        .neon-text-pink {
+            text-shadow: 0 0 8px rgba(236, 72, 153, 0.8);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #06b6d4;
+            border-radius: 3px;
+        }
+        .slide-enter {
+            animation: slideIn 0.4s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Pulsing grid background */
+        .grid-bg {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="grid-bg min-h-screen flex flex-col justify-between">
+
+    <!-- TOP NAV / STAT BAR -->
+    <header class="border-b border-cyan-500/20 bg-gray-950/80 backdrop-blur-md px-6 py-3 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-cyan-950 border border-cyan-500 flex items-center justify-center neon-border-cyan animate-pulse">
+                    <i data-lucide="orbit" class="text-cyan-400 w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-orbitron font-bold text-lg text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-500 tracking-wider">TRIG-NAVIGATOR v2.5</h1>
+                    <p class="text-xs text-gray-400 font-code">TRANSISI SMA (FASE E) • RUMUS JUMLAH & SELISIH</p>
+                </div>
+            </div>
+            
+            <!-- XP & LEVEL PROGRESS -->
+            <div class="flex items-center space-x-6">
+                <div class="text-right">
+                    <span class="text-xs text-gray-400 font-code block">OPERATIONAL RATING</span>
+                    <span class="text-sm font-bold text-pink-400 font-orbitron" id="rating-text">COMPATIBLE</span>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 rounded-full px-4 py-1.5 flex items-center space-x-2">
+                    <i data-lucide="zap" class="text-yellow-400 w-4 h-4 animate-bounce"></i>
+                    <span class="font-orbitron font-bold text-yellow-400" id="xp-counter">0 XP</span>
+                </div>
+                <div class="hidden sm:flex flex-col w-32">
+                    <div class="flex justify-between text-[10px] text-gray-400 font-code mb-1">
+                        <span>PAGE PROGRESS</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-pink-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN QUEST CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+        <div class="bg-gray-950/60 border border-cyan-500/10 rounded-2xl p-6 backdrop-blur-lg min-h-[550px] flex flex-col justify-between slide-enter relative overflow-hidden" id="card-container">
+            <!-- Neon Accent Corners -->
+            <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-cyan-500"></div>
+            <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-pink-500"></div>
+            <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-pink-500"></div>
+            <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-cyan-500"></div>
+
+            <!-- DYNAMIC SLIDE CONTENT -->
+            <div id="slide-content" class="flex-1 flex flex-col justify-center">
+                <!-- Content injected dynamically via JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTTOM STEERING / NAVIGATION CONTROL -->
+    <footer class="border-t border-cyan-500/20 bg-gray-950/95 py-4 px-6 sticky bottom-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <!-- Slide Index Explorer (Fast Nav) -->
+            <div class="flex items-center space-x-2">
+                <span class="text-xs text-gray-400 font-code">SECTOR:</span>
+                <select id="slide-selector" onchange="jumpToSlide(this.value)" class="bg-gray-900 border border-cyan-500/30 text-cyan-400 font-orbitron rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-cyan-400">
+                    <!-- Dropdown options populated by JS -->
+                </select>
+                <span class="text-xs text-gray-500 font-code" id="page-num-indicator">PAGE 1/35</span>
+            </div>
+
+            <!-- Nav Buttons -->
+            <div class="flex items-center space-x-4 w-full sm:w-auto justify-end">
+                <button onclick="prevSlide()" id="btn-prev" class="px-5 py-2 rounded-lg bg-gray-900 border border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 transition flex items-center space-x-2 font-orbitron disabled:opacity-30 disabled:pointer-events-none">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>BACK</span>
+                </button>
+                <button onclick="nextSlide()" id="btn-next" class="px-6 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-pink-500 text-white font-bold hover:brightness-110 transition flex items-center space-x-2 font-orbitron neon-border-cyan">
+                    <span>NEXT</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE GAME LOGIC SCRIPT -->
+    <script>
+        // Global Game State
+        let currentSlide = 0;
+        let xp = 0;
+        let scoreQuest = [false, false, false, false, false]; // Track final exam
+        let selectedGender = 'cowok'; // Default to match prompt profile
+
+        // 35 Pages Complete Curriculum Matrix with fully double-escaped LaTeX formulas
+        const slides = [
+            // SECTOR 01: WELCOME & STARTING ORBIT
+            {
+                id: 1,
+                title: "Cyberpunk Space Quest",
+                subtitle: "Trigonometri Level-Up: Rumus Jumlah & Selisih Dua Sudut",
+                type: "hero",
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4">
+                            <span class="px-3 py-1 bg-cyan-950 border border-cyan-500 text-cyan-400 text-xs font-code rounded">SYSTEM ONLINE</span>
+                            <h2 class="text-4xl md:text-5xl font-orbitron font-extrabold tracking-wider neon-text-cyan">COSMIC NAVIGATION</h2>
+                            <p class="text-gray-300 leading-relaxed text-sm">
+                                Selamat datang, Navigator! Kamu sudah menguasai dasar segitiga siku-siku & identitas trigonometri dasar. Kini saatnya memecah batasan alam semesta! Kita akan mempelajari alat navigasi canggih untuk menghitung sudut bintang mana saja tanpa bantuan komputer utama pesawat.
+                            </p>
+                            <div class="flex space-x-4">
+                                <button onclick="nextSlide();" class="px-6 py-3 bg-gradient-to-r from-cyan-500 to-pink-500 rounded-lg text-white font-bold font-orbitron hover:shadow-lg hover:shadow-cyan-500/30 transition flex items-center space-x-2">
+                                    <span>INISIASI MESIN</span>
+                                    <i data-lucide="play" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex justify-center">
+                            <!-- 3D-like Glowing Neon SVG Engine Core -->
+                            <svg class="w-64 h-64 md:w-80 md:h-80 animate-[spin_20s_linear_infinite]" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="100" cy="100" r="90" stroke="#0891b2" stroke-width="2" stroke-dasharray="10 5" />
+                                <circle cx="100" cy="100" r="70" stroke="#db2777" stroke-width="4" stroke-dasharray="40 20" />
+                                <circle cx="100" cy="100" r="50" stroke="#06b6d4" stroke-width="1" />
+                                <polygon points="100,20 170,140 30,140" stroke="#e11d48" stroke-width="2" fill="rgba(225, 29, 72, 0.05)" />
+                                <line x1="100" y1="10" x2="100" y2="190" stroke="#0891b2" stroke-width="1" stroke-dasharray="5 5" />
+                                <line x1="10" y1="100" x2="190" y2="100" stroke="#0891b2" stroke-width="1" stroke-dasharray="5 5" />
+                                <circle cx="100" cy="100" r="10" fill="#06b6d4" class="animate-ping" />
+                            </svg>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                title: "Sertifikasi ID Navigator",
+                type: "input-form",
+                content: `
+                    <div class="max-w-md mx-auto space-y-6">
+                        <div class="text-center">
+                            <i data-lucide="shield-alert" class="w-12 h-12 text-pink-500 mx-auto mb-2 animate-bounce"></i>
+                            <h3 class="text-2xl font-orbitron font-bold">REGISTRASI NAVIGATOR BARU</h3>
+                            <p class="text-xs text-gray-400 font-code">Masukkan nama navigatormu untuk melisensi modul.</p>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-xs font-code text-cyan-400 block mb-1">CALLSIGN NAVIGATOR</label>
+                                <input id="nav-name" type="text" value="AstralRanger" class="w-full bg-gray-900 border border-cyan-500/50 rounded-lg p-3 text-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-code">
+                            </div>
+                            <button onclick="saveProfile()" class="w-full py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold font-orbitron rounded-lg transition neon-border-cyan">
+                                BUAT LISENSI CHIP
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                title: "Tujuan Sektor Pembelajaran",
+                type: "info",
+                content: `
+                    <div class="space-y-6">
+                        <h3 class="text-2xl font-orbitron font-bold text-cyan-400">Peta Kemampuan Kosmik (Fase E/F Kurikulum Merdeka)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-4 bg-gray-900/50 border border-gray-800 rounded-xl space-y-2">
+                                <span class="text-pink-500 font-bold font-orbitron text-lg">01</span>
+                                <h4 class="font-bold text-white">Pemecahan Masalah</h4>
+                                <p class="text-xs text-gray-400 text-slate-300">Mampu menguraikan sudut aneh seperti $15^\\circ$ atau $105^\\circ$ ke dalam bentuk aljabar sudut istimewa.</p>
+                            </div>
+                            <div class="p-4 bg-gray-900/50 border border-gray-800 rounded-xl space-y-2">
+                                <span class="text-cyan-400 font-bold font-orbitron text-lg">02</span>
+                                <h4 class="font-bold text-white">Manipulasi Rumus</h4>
+                                <p class="text-xs text-gray-400 text-slate-300">Memahami asal-usul rumus penjumlahan sinus & cosinus sehingga tidak sekadar menghafal buta.</p>
+                            </div>
+                            <div class="p-4 bg-gray-900/50 border border-gray-800 rounded-xl space-y-2">
+                                <span class="text-yellow-400 font-bold font-orbitron text-lg">03</span>
+                                <h4 class="font-bold text-white">Analisis Sudut Kuadran</h4>
+                                <p class="text-xs text-gray-400 text-slate-300">Menggabungkan identitas trigonometri dasar dan aturan tanda kuadran secara presisi.</p>
+                            </div>
+                        </div>
+                        <div class="bg-cyan-950/20 border border-cyan-500/30 p-3 rounded-lg text-xs font-code text-cyan-400">
+                            <strong>[Sistem Note]</strong>: Pembelajaran ini dioptimalkan untuk performa berpikir tingkat tinggi (High-Order Thinking Skills).
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                title: "Uji Pemindaian Radar (Recall Dasar)",
+                type: "quiz",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-lg text-gray-200">Ingat kembali identitas kuadrat dasar. Nilai dari identitas berikut adalah:</p>
+                        <div class="my-4 p-4 bg-gray-900/60 rounded-lg text-center text-2xl font-orbitron text-pink-400">
+                            $$\\sin^2(\\alpha) + \\cos^2(\\alpha) = \\dots$$
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button onclick="answerRecall(true)" class="p-4 bg-gray-900 border border-cyan-500/30 rounded-xl hover:border-cyan-400 transition text-left font-orbitron text-cyan-300">
+                                A. 1 (Satu)
+                            </button>
+                            <button onclick="answerRecall(false)" class="p-4 bg-gray-900 border border-cyan-500/30 rounded-xl hover:border-cyan-400 transition text-left font-orbitron text-cyan-300">
+                                B. 0 (Nol)
+                            </button>
+                            <button onclick="answerRecall(false)" class="p-4 bg-gray-900 border border-cyan-500/30 rounded-xl hover:border-cyan-400 transition text-left font-orbitron text-cyan-300">
+                                C. $-1$
+                            </button>
+                            <button onclick="answerRecall(false)" class="p-4 bg-gray-900 border border-cyan-500/30 rounded-xl hover:border-cyan-400 transition text-left font-orbitron text-cyan-300">
+                                D. $\\tan^2(\\alpha)$
+                            </button>
+                        </div>
+                        <div id="recall-feedback" class="mt-4 hidden p-3 rounded-lg text-sm font-code"></div>
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                title: "Pemindaian Radar Lanjutan: Nilai Kuadran II",
+                type: "quiz",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-lg text-gray-200">Jika sudut $\\theta$ berada di Kuadran II, manakah nilai fungsi yang bernilai positif?</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="answerRecall2('sin')" class="p-4 bg-gray-900 border border-cyan-500/30 rounded-xl hover:border-cyan-400 transition text-center font-orbitron text-cyan-300">
+                                A. $\\sin \\theta$
+                            </button>
+                            <button onclick="answerRecall2('cos')" class="p-4 bg-gray-900 border border-cyan-500/30 rounded-xl hover:border-cyan-400 transition text-center font-orbitron text-cyan-300">
+                                B. $\\cos \\theta$
+                            </button>
+                            <button onclick="answerRecall2('tan')" class="p-4 bg-gray-900 border border-cyan-500/30 rounded-xl hover:border-cyan-400 transition text-center font-orbitron text-cyan-300">
+                                C. $\\tan \\theta$
+                            </button>
+                            <button onclick="answerRecall2('sec')" class="p-4 bg-gray-900 border border-cyan-500/30 rounded-xl hover:border-cyan-400 transition text-center font-orbitron text-cyan-300">
+                                D. $\\sec \\theta$
+                            </button>
+                        </div>
+                        <div id="recall2-feedback" class="mt-4 hidden p-3 rounded-lg text-sm font-code"></div>
+                    </div>
+                `
+            },
+            {
+                id: 6,
+                title: "Krisis Listrik di USS Pythagoras",
+                type: "story",
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-3">
+                            <h3 class="text-2xl font-orbitron font-bold text-pink-500">Transmisi Distres!</h3>
+                            <p class="text-sm text-gray-300 leading-relaxed">
+                                Pesawat pengintai USS Pythagoras mengalami kerusakan generator busur plasma. Untuk mendarat darurat di pangkalan luar angkasa terdekat, roda kemudi harus diputar tepat pada sudut pembelokan $\\theta = 75^\\circ$.
+                            </p>
+                            <div class="bg-gray-900 p-3 rounded border border-gray-800 text-xs font-code text-yellow-400">
+                                "Sistem utama lumpuh! Database kami hanya menyimpan nilai trigonometri dasar untuk sudut istimewa $0^\\circ, 30^\\circ, 45^\\circ, 60^\\circ, 90^\\circ$. Berapa nilai eksak dari $\\sin(75^\\circ)$?!"
+                            </div>
+                            <p class="text-sm text-cyan-400">
+                                Bisakah kita langsung menebak $\\sin(75^\\circ) = \\sin(45^\\circ) + \\sin(30^\\circ)$? 
+                            </p>
+                        </div>
+                        <div class="flex justify-center">
+                            <!-- Custom Warning Radar Vector -->
+                            <svg class="w-48 h-48 animate-pulse" viewBox="0 0 100 100">
+                                <rect x="10" y="10" width="80" height="80" stroke="#db2777" stroke-width="2" fill="none"/>
+                                <path d="M 50,15 L 85,80 L 15,80 Z" fill="rgba(219,39,119,0.1)" stroke="#db2777" stroke-width="3"/>
+                                <text x="50" y="70" fill="#f3f4f6" font-family="Orbitron" font-size="12" text-anchor="middle">WARN: 75°</text>
+                            </svg>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 7,
+                title: "Perangkap Intuisi: Mengapa $\\sin(A+B) \\neq \\sin A + \\sin B$?",
+                type: "info",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-gray-300 text-sm">
+                            Mari kita uji secara instan. Apakah benar $\\sin(45^\\circ + 30^\\circ) = \\sin 45^\\circ + \\sin 30^\\circ$?
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 bg-gray-900 border border-cyan-500/20 rounded-xl space-y-1">
+                                <h4 class="font-code text-cyan-400 text-xs">Aplikasi Intuisi Salah</h4>
+                                <p class="text-xl font-orbitron">$\\sin 45^\\circ + \\sin 30^\\circ$</p>
+                                <p class="text-xs text-pink-400 font-code">$= \\frac{1}{2}\\sqrt{2} + \\frac{1}{2} \\approx 0.707 + 0.5 = 1.207$</p>
+                                <p class="text-xs text-red-500 italic font-semibold">TIDAK MUNGKIN! Nilai sinus maksimum adalah 1!</p>
+                            </div>
+                            <div class="p-4 bg-gray-900 border border-green-500/20 rounded-xl space-y-1">
+                                <h4 class="font-code text-green-400 text-xs">Nilai Aktual</h4>
+                                <p class="text-xl font-orbitron">$\\sin 75^\\circ$</p>
+                                <p class="text-xs text-green-400 font-code">$= \\text{Pasti } \\le 1$</p>
+                                <p class="text-xs text-gray-400">Kita butuh kombinasi perkalian agar nilainya rasional dan berada di rentang yang benar.</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 italic">
+                            Oleh karena itu, fungsi trigonometri bersifat NON-LINEAR. Kita membutuhkan sekumpulan rumus khusus.
+                        </p>
+                    </div>
+                `
+            },
+            // SECTOR 02: REAL WORLD CONNECTIONS
+            {
+                id: 8,
+                title: "Dunia Nyata: Komunikasi Satelit Orbit Bumi",
+                type: "info",
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-3">
+                            <h3 class="text-2xl font-orbitron font-bold text-cyan-400">Relai Sinyal Satelit</h3>
+                            <p class="text-sm text-gray-300">
+                                Satelit geostasioner memancarkan gelombang berfrekuensi tinggi dengan sudut elevasi total sebesar $105^\\circ$. Untuk menghitung koordinat tanah secara presisi, ilmuwan harus memecah sudut ini menjadi:
+                            </p>
+                            <div class="p-3 bg-gray-900 rounded font-code text-pink-400 text-center">
+                                $105^\\circ = 60^\\circ + 45^\\circ$
+                            </div>
+                            <p class="text-xs text-gray-400">
+                                Melalui perhitungan aljabar presisi tanpa pembulatan desimal komputer, sinyal tidak akan meleset dari menara bumi.
+                            </p>
+                        </div>
+                        <div class="flex justify-center">
+                            <!-- Custom Satellite SVG -->
+                            <svg class="w-48 h-48" viewBox="0 0 100 100">
+                                <circle cx="50" cy="90" r="10" fill="#06b6d4"/>
+                                <path d="M 50,90 L 10,20 L 90,20 Z" fill="rgba(6,182,212,0.1)" stroke="#06b6d4" stroke-width="1"/>
+                                <rect x="35" y="10" width="30" height="15" fill="#1e293b" stroke="#db2777" stroke-width="2"/>
+                                <line x1="20" y1="17" x2="80" y2="17" stroke="#06b6d4" stroke-width="2"/>
+                                <path d="M 10,10 L 10,25 M 90,10 L 90,25" stroke="#db2777" stroke-width="1"/>
+                                <text x="50" y="45" fill="#f3f4f6" font-family="Orbitron" font-size="8" text-anchor="middle">Elevasi: 105°</text>
+                            </svg>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 9,
+                title: "Arsitektur Game Dev: Penjadwalan Lintasan 3D",
+                type: "info",
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-2xl font-orbitron font-bold text-pink-500">Kamera Berputar Kustom</h3>
+                        <p class="text-sm text-gray-300">
+                            Dalam pengembangan game engine 3D, ketika kamera game harus berotasi sejauh $\\theta$ derajat diikuti rotasi $\\phi$ derajat berikutnya, koordinat baru matriks rotasi dihitung menggunakan rumus jumlah sudut.
+                        </p>
+                        <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 text-center">
+                            <p class="text-xs font-code text-cyan-400 mb-2 text-left">// Persamaan Rotasi Matrix 3D</p>
+                            <div class="text-lg text-pink-400 font-orbitron py-2">
+                                $$\\cos(\\theta + \\phi) = \\cos \\theta \\cos \\phi - \\sin \\theta \\sin \\phi$$
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400">
+                            Tanpa rumus ini, game akan mengalami lag atau distorsi deformasi visual objek (gimbal lock).
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 10,
+                title: "Daftar Sudut Non-Istimewa Favorit",
+                type: "info",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-300">Berikut adalah sudut-sudut non-istimewa yang sering digunakan dalam soal ujian nasional maupun UTBK:</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="p-3 bg-gray-950 border border-cyan-500/30 rounded-lg text-center">
+                                <span class="text-xs font-code block text-gray-500">SUDUT A</span>
+                                <span class="text-lg font-orbitron font-bold text-cyan-400">$15^\\circ$</span>
+                                <span class="text-[10px] font-code text-pink-400 block">$45^\\circ - 30^\\circ$</span>
+                            </div>
+                            <div class="p-3 bg-gray-950 border border-cyan-500/30 rounded-lg text-center">
+                                <span class="text-xs font-code block text-gray-500">SUDUT B</span>
+                                <span class="text-lg font-orbitron font-bold text-cyan-400">$75^\\circ$</span>
+                                <span class="text-[10px] font-code text-pink-400 block">$45^\\circ + 30^\\circ$</span>
+                            </div>
+                            <div class="p-3 bg-gray-950 border border-cyan-500/30 rounded-lg text-center">
+                                <span class="text-xs font-code block text-gray-500">SUDUT C</span>
+                                <span class="text-lg font-orbitron font-bold text-cyan-400">$105^\\circ$</span>
+                                <span class="text-[10px] font-code text-pink-400 block">$60^\\circ + 45^\\circ$</span>
+                            </div>
+                            <div class="p-3 bg-gray-950 border border-cyan-500/30 rounded-lg text-center">
+                                <span class="text-xs font-code block text-gray-500">SUDUT D</span>
+                                <span class="text-lg font-orbitron font-bold text-cyan-400">$165^\\circ$</span>
+                                <span class="text-[10px] font-code text-pink-400 block">$120^\\circ + 45^\\circ$</span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 11,
+                title: "Kuis Visual: Tebak Pasangan Pengubah Sudut",
+                type: "quiz",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-lg text-gray-300">Manakah kombinasi yang benar untuk merumuskan sudut $165^\\circ$ menggunakan kombinasi penjumlahan sudut istimewa?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <button onclick="answerSetupAngle(false)" class="p-4 bg-gray-900 border border-cyan-500/20 rounded-xl hover:border-cyan-400 transition text-left font-orbitron text-cyan-300">
+                                A. $90^\\circ + 60^\\circ$
+                            </button>
+                            <button onclick="answerSetupAngle(true)" class="p-4 bg-gray-900 border border-cyan-500/20 rounded-xl hover:border-cyan-400 transition text-left font-orbitron text-cyan-300">
+                                B. $120^\\circ + 45^\\circ$
+                            </button>
+                            <button onclick="answerSetupAngle(false)" class="p-4 bg-gray-900 border border-cyan-500/20 rounded-xl hover:border-cyan-400 transition text-left font-orbitron text-cyan-300">
+                                C. $135^\\circ + 45^\\circ$
+                            </button>
+                        </div>
+                        <div id="setup-feedback" class="mt-4 hidden p-3 rounded-lg text-sm font-code"></div>
+                    </div>
+                `
+            },
+            {
+                id: 12,
+                title: "Aplikasi Sinyal Gelombang Bunyi (Fisika)",
+                type: "info",
+                content: `
+                    <div class="space-y-3">
+                        <h3 class="text-2xl font-orbitron font-bold text-cyan-400">Superposisi Gelombang</h3>
+                        <p class="text-sm text-gray-300">
+                            Ketika dua speaker mengeluarkan gelombang suara berbeda, misalkan suara pertama adalah $y_1 = \\sin(x)$ dan suara kedua adalah $y_2 = \\sin(x + 60^\\circ)$, telinga kita mendengar interferensi penjumlahan suara tersebut.
+                        </p>
+                        <p class="text-sm text-gray-400">
+                            Kita dapat menyederhanakan bentuk ini menggunakan identitas penjumlahan sudut tanpa harus menggambar grafik fisik berulang kali di laboratorium.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 13,
+                title: "Sejarah Perkembangan Astronomi Kuno",
+                type: "info",
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-orbitron font-bold text-pink-500">Ptolemy & Tabel Kordanya</h3>
+                        <p class="text-sm text-gray-300 leading-relaxed">
+                            Pada abad ke-2 Masehi, astronom Yunani kuno bernama **Ptolemy** menyusun peta bintang pertama kali dengan membuat tabel panjang korda lingkaran. Tanpa kalkulator, ia secara cerdik menciptakan versi awal dari "rumus selisih sudut" untuk membagi busur lingkaran secara presisi hingga ukuran $0.5^\\circ$.
+                        </p>
+                        <div class="p-3 bg-gray-900/40 rounded border border-gray-800 text-xs text-cyan-400 font-code">
+                            Sains hari ini berhutang budi besar pada kegigihan astronom kuno mengutak-atik geometri dasar lingkaran.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 14,
+                title: "Teorema Pythagoras & Peta Kuadran Kosmik",
+                type: "info",
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-3">
+                            <h4 class="text-lg font-orbitron font-bold text-cyan-400">Dasar Tanda Trigonometri</h4>
+                            <p class="text-xs text-gray-300">
+                                Sebelum masuk ke rumus penjumlahan, kamu harus tahu kapan nilai perbandingan bernilai positif atau negatif.
+                            </p>
+                            <div class="bg-gray-900/80 p-3.5 rounded-xl border border-cyan-500/20 space-y-2">
+                                <p class="text-xs font-code text-yellow-400">💡 Jembatan Keledai Populer:</p>
+                                <p class="text-sm font-bold text-white tracking-wide">"SEMUA SINDIKAT TANGANNYA KOSONG"</p>
+                                <ul class="list-disc pl-4 text-[11px] font-code space-y-1 text-slate-300">
+                                    <li><strong class="text-cyan-400">Kuadran I</strong> (0° → 90°): <strong>Semua</strong> positif ($\sin, \cos, \tan$)</li>
+                                    <li><strong class="text-pink-400">Kuadran II</strong> (90° → 180°): Hanya <strong>Sinus</strong> positif</li>
+                                    <li><strong class="text-yellow-400">Kuadran III</strong> (180° → 270°): Hanya <strong>Tangen</strong> positif</li>
+                                    <li><strong class="text-green-400">Kuadran IV</strong> (270° → 360°): Hanya <strong>Cosinus</strong> positif</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- Visual Neon Quadrant Map -->
+                        <div class="flex flex-col items-center justify-center">
+                            <svg class="w-56 h-56 border border-gray-800 bg-gray-950 rounded-xl neon-border-cyan" viewBox="0 0 200 200">
+                                <!-- Grid Lines -->
+                                <line x1="100" y1="10" x2="100" y2="190" stroke="#4b5563" stroke-width="1.5" stroke-dasharray="2 2" />
+                                <line x1="10" y1="100" x2="190" y2="100" stroke="#4b5563" stroke-width="1.5" stroke-dasharray="2 2" />
+                                
+                                <!-- Quadrant I -->
+                                <text x="145" y="45" fill="#22d3ee" font-family="Orbitron" font-size="10" text-anchor="middle" font-weight="bold">K-I</text>
+                                <text x="145" y="65" fill="#f3f4f6" font-family="Rajdhani" font-size="12" text-anchor="middle" font-weight="bold">SEMUA (+)</text>
+                                <text x="145" y="80" fill="#6b7280" font-family="Fira Code" font-size="8" text-anchor="middle">0° → 90°</text>
+                                
+                                <!-- Quadrant II -->
+                                <text x="55" y="45" fill="#f472b6" font-family="Orbitron" font-size="10" text-anchor="middle" font-weight="bold">K-II</text>
+                                <text x="55" y="65" fill="#f3f4f6" font-family="Rajdhani" font-size="12" text-anchor="middle" font-weight="bold">SIN (+)</text>
+                                <text x="55" y="80" fill="#6b7280" font-family="Fira Code" font-size="8" text-anchor="middle">90° → 180°</text>
+                                
+                                <!-- Quadrant III -->
+                                <text x="55" y="135" fill="#facc15" font-family="Orbitron" font-size="10" text-anchor="middle" font-weight="bold">K-III</text>
+                                <text x="55" y="155" fill="#f3f4f6" font-family="Rajdhani" font-size="12" text-anchor="middle" font-weight="bold">TAN (+)</text>
+                                <text x="55" y="170" fill="#6b7280" font-family="Fira Code" font-size="8" text-anchor="middle">180° → 270°</text>
+                                
+                                <!-- Quadrant IV -->
+                                <text x="145" y="135" fill="#4ade80" font-family="Orbitron" font-size="10" text-anchor="middle" font-weight="bold">K-IV</text>
+                                <text x="145" y="155" fill="#f3f4f6" font-family="Rajdhani" font-size="12" text-anchor="middle" font-weight="bold">COS (+)</text>
+                                <text x="145" y="170" fill="#6b7280" font-family="Fira Code" font-size="8" text-anchor="middle">270° → 360°</text>
+                            </svg>
+                            <span class="text-[10px] font-code text-gray-500 mt-2">Sinyal Rotasi Radar Penentu Tanda</span>
+                        </div>
+                    </div>
+                `
+            },
+            // SECTOR 03: THE CONCEPT LAB
+            {
+                id: 15,
+                title: "Visualisasi Pembuktian Geometris (Interaktif)",
+                type: "interactive-unit-circle",
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-orbitron font-bold text-cyan-400">Laboratorium Pembuktian</h3>
+                            <p class="text-sm text-gray-300">
+                                Perhatikan lingkaran satuan di samping. Geser slider sudut untuk melihat bagaimana sudut total $\\alpha + \\beta$ dipecah secara geometris pada bidang kartesius.
+                            </p>
+                            <div>
+                                <label class="text-xs font-code text-cyan-400 block mb-1">Sudut Alpha ($\\alpha$): <span id="val-alpha">30</span>°</label>
+                                <input type="range" id="slide-alpha" min="10" max="60" value="30" oninput="drawProofCircle()" class="w-full accent-cyan-400 bg-gray-900">
+                            </div>
+                            <div>
+                                <label class="text-xs font-code text-pink-500 block mb-1">Sudut Beta ($\\beta$): <span id="val-beta">20</span>°</label>
+                                <input type="range" id="slide-beta" min="10" max="60" value="20" oninput="drawProofCircle()" class="w-full accent-pink-500 bg-gray-900">
+                            </div>
+                        </div>
+                        <div class="flex justify-center flex-col items-center">
+                            <canvas id="proofCanvas" width="240" height="240" class="border border-gray-800 bg-gray-950 rounded-lg neon-border-cyan"></canvas>
+                            <span class="text-xs text-gray-500 font-code mt-1">Garis cyan = $\\alpha$, garis pink = $\\alpha+\\beta$</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 16,
+                title: "Rumus Inti 1: Sinus Jumlah Dua Sudut",
+                type: "info",
+                content: `
+                    <div class="space-y-4 text-center">
+                        <h3 class="text-2xl font-orbitron font-bold text-cyan-400">RUMUS SINUS PENJUMLAHAN</h3>
+                        <div class="bg-gray-900 p-6 rounded-2xl border border-cyan-500/30 inline-block font-orbitron">
+                            $$\\sin(A + B) = \\sin A \\cos B + \\cos A \\sin B$$
+                        </div>
+                        <p class="text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+                            Ingat karakteristik Sinus: ia sangat **Adil** (menukar bagian dengan Cosinus) dan **Konsisten** (tanda tambah tetap menjadi tambah).
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 17,
+                title: "Rumus Inti 2: Sinus Selisih Dua Sudut",
+                type: "info",
+                content: `
+                    <div class="space-y-4 text-center">
+                        <h3 class="text-2xl font-orbitron font-bold text-pink-500">RUMUS SINUS PENGURANGAN</h3>
+                        <div class="bg-gray-900 p-6 rounded-2xl border border-pink-500/30 inline-block font-orbitron">
+                            $$\\sin(A - B) = \\sin A \\cos B - \\cos A \\sin B$$
+                        </div>
+                        <p class="text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+                            Sifatnya sama persis seperti penjumlahan, hanya saja tandanya berubah menjadi negatif (-).
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 18,
+                title: "Rumus Inti 3: Cosinus Jumlah Dua Sudut",
+                type: "info",
+                content: `
+                    <div class="space-y-4 text-center">
+                        <h3 class="text-2xl font-orbitron font-bold text-cyan-400">RUMUS COSINUS PENJUMLAHAN</h3>
+                        <div class="bg-gray-900 p-6 rounded-2xl border border-cyan-500/30 inline-block font-orbitron">
+                            $$\\cos(A + B) = \\cos A \\cos B - \\sin A \\sin B$$
+                        </div>
+                        <p class="text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+                            Cosinus bersifat **Egois** (berkumpul sesama jenis terlebih dahulu: $\\cos \\cos$ lalu $\\sin \\sin$) dan **Pemberontak** (tanda tambah berubah menjadi kurang!).
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 19,
+                title: "Rumus Inti 4: Cosinus Selisih Dua Sudut",
+                type: "info",
+                content: `
+                    <div class="space-y-4 text-center">
+                        <h3 class="text-2xl font-orbitron font-bold text-pink-500">RUMUS COSINUS PENGURANGAN</h3>
+                        <div class="bg-gray-900 p-6 rounded-2xl border border-pink-500/30 inline-block font-orbitron">
+                            $$\\cos(A - B) = \\cos A \\cos B + \\sin A \\sin B$$
+                        </div>
+                        <p class="text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+                            Sifat egois yang konsisten. Tanda kurang berubah menjadi tanda tambah (+).
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 20,
+                title: "Rumus Inti 5: Tangen Jumlah Dua Sudut",
+                type: "info",
+                content: `
+                    <div class="space-y-4 text-center">
+                        <h3 class="text-2xl font-orbitron font-bold text-cyan-400">RUMUS TANGEN PENJUMLAHAN</h3>
+                        <div class="bg-gray-900 p-6 rounded-2xl border border-cyan-500/30 inline-block font-orbitron">
+                            $$\\tan(A + B) = \\frac{\\tan A + \\tan B}{1 - \\tan A \\tan B}$$
+                        </div>
+                        <p class="text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+                            Karena $\\tan \\theta = \\frac{\\sin \\theta}{\\cos \\theta}$, pembagian rumit ini menghasilkan bentuk pecahan yang sangat indah dan elegan.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 21,
+                title: "Rumus Inti 6: Tangen Selisih Dua Sudut",
+                type: "info",
+                content: `
+                    <div class="space-y-4 text-center">
+                        <h3 class="text-2xl font-orbitron font-bold text-pink-500">RUMUS TANGEN PENGURANGAN</h3>
+                        <div class="bg-gray-900 p-6 rounded-2xl border border-pink-500/30 inline-block font-orbitron">
+                            $$\\tan(A - B) = \\frac{\\tan A - \\tan B}{1 + \\tan A \\tan B}$$
+                        </div>
+                        <p class="text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+                            Tanda bagian pembilang mengikuti tanda operasi utama (-), sedangkan penyebutnya berubah tanda berlawanan (+).
+                        </p>
+                    </div>
+                `
+            },
+            // SECTOR 04: CALCULATOR, SIMULATOR & EXAMPLES
+            {
+                id: 22,
+                title: "Kalkulator Sudut Kustom (Eksperimen Interaktif)",
+                type: "calculator",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-300">Masukkan nilai sudut istimewa $A$ dan $B$ untuk menghitung secara instan rumus penjumlahan & selisihnya.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs font-code text-cyan-400 block mb-1">Pilih Sudut A</label>
+                                <select id="calc-angle-a" onchange="runCalcTrig()" class="w-full bg-gray-900 border border-gray-800 p-2.5 rounded font-orbitron text-cyan-300 focus:outline-none">
+                                    <option value="30">30°</option>
+                                    <option value="45" selected>45°</option>
+                                    <option value="60">60°</option>
+                                    <option value="90">90°</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-code text-pink-500 block mb-1">Pilih Sudut B</label>
+                                <select id="calc-angle-b" onchange="runCalcTrig()" class="w-full bg-gray-900 border border-gray-800 p-2.5 rounded font-orbitron text-pink-300 focus:outline-none">
+                                    <option value="30" selected>30°</option>
+                                    <option value="45">45°</option>
+                                    <option value="60">60°</option>
+                                    <option value="90">90°</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-gray-900 border border-cyan-500/30 rounded-xl space-y-2 mt-4 font-code">
+                            <div class="flex justify-between border-b border-gray-800 pb-2">
+                                <span class="text-xs text-gray-400">Rumus Sinus Jumlah</span>
+                                <span id="out-sin-add" class="text-cyan-400 font-bold"></span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800 pb-2">
+                                <span class="text-xs text-gray-400">Rumus Cosinus Jumlah</span>
+                                <span id="out-cos-add" class="text-pink-400 font-bold"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-xs text-gray-400">Rumus Tangen Jumlah</span>
+                                <span id="out-tan-add" class="text-yellow-400 font-bold"></span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 23,
+                title: "Bedah Contoh Soal 1: Mencari Nilai Eksak Sin 75°",
+                type: "info",
+                content: `
+                    <div class="space-y-4">
+                        <div class="p-3 bg-cyan-950/40 border border-cyan-500/20 rounded">
+                            <span class="text-xs font-code text-cyan-400 block">KASUS: USS PYTHAGORAS SOLVED</span>
+                            <p class="text-lg font-orbitron">Berapakah nilai eksak dari $\\sin 75^\\circ$?</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-300">
+                            <p>1. Nyatakan sebagai kombinasi sudut istimewa: $75^\\circ = 45^\\circ + 30^\\circ$.</p>
+                            <p>2. Gunakan rumus $\\sin(A + B) = \\sin A \\cos B + \\cos A \\sin B$:</p>
+                            <div class="p-3 bg-gray-900 rounded font-code text-pink-400">
+                                $$\\sin(45^\\circ + 30^\\circ) = \\sin 45^\\circ \\cos 30^\\circ + \\cos 45^\\circ \\sin 30^\\circ$$
+                            </div>
+                            <p>3. Substitusi nilai perbandingan trigonometri dasar:</p>
+                            <p class="font-code">$$= \\left(\\frac{1}{2}\\sqrt{2}\\right)\\left(\\frac{1}{2}\\sqrt{3}\\right) + \\left(\\frac{1}{2}\\sqrt{2}\\right)\\left(\\frac{1}{2}\\right) = \\frac{1}{4}\\sqrt{6} + \\frac{1}{4}\\sqrt{2}$$</p>
+                            <p class="font-bold text-green-400">Hasil Akhir: $$\\frac{1}{4}(\\sqrt{6} + \\sqrt{2})$$</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 24,
+                title: "Bedah Contoh Soal 2: Mencari Nilai Cos 15°",
+                type: "info",
+                content: `
+                    <div class="space-y-4">
+                        <div class="p-3 bg-pink-950/40 border border-pink-500/20 rounded">
+                            <span class="text-xs font-code text-pink-400 block">KASUS B</span>
+                            <p class="text-lg font-orbitron">Berapakah nilai eksak dari $\\cos 15^\\circ$?</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-300">
+                            <p>1. Nyatakan sebagai kombinasi: $15^\\circ = 45^\\circ - 30^\\circ$.</p>
+                            <p>2. Gunakan rumus $\\cos(A - B) = \\cos A \\cos B + \\sin A \\sin B$ (Tanda berubah menjadi +):</p>
+                            <div class="p-3 bg-gray-900 rounded font-code text-cyan-400">
+                                $$\\cos(45^\\circ - 30^\\circ) = \\cos 45^\\circ \\cos 30^\\circ + \\sin 45^\\circ \\sin 30^\\circ$$
+                            </div>
+                            <p>3. Substitusi nilai sudut istimewa:</p>
+                            <p class="font-code">$$= \\left(\\frac{1}{2}\\sqrt{2}\\right)\\left(\\frac{1}{2}\\sqrt{3}\\right) + \\left(\\frac{1}{2}\\sqrt{2}\\right)\\left(\\frac{1}{2}\\right) = \\frac{1}{4}\\sqrt{6} + \\frac{1}{4}\\sqrt{2}$$</p>
+                            <p class="font-bold text-green-400">Hasil Akhir: $$\\frac{1}{4}(\\sqrt{6} + \\sqrt{2})$$</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 25,
+                title: "Bedah Contoh Soal 3: Kuadran & Aljabar",
+                type: "info",
+                content: `
+                    <div class="space-y-4">
+                        <div class="p-4 bg-gray-900 rounded-xl border border-yellow-500/20">
+                            <p class="text-sm font-semibold text-yellow-400">Soal Level UTBK:</p>
+                            <p class="text-sm text-gray-200">
+                                Diketahui $\\sin A = \\frac{3}{5}$ ($A$ di Kuadran I) dan $\\cos B = -\\frac{5}{13}$ ($B$ di Kuadran II). Tentukan nilai dari $\\cos(A + B)$.
+                            </p>
+                        </div>
+                        <div class="text-xs sm:text-sm text-gray-300 space-y-1.5">
+                            <p>1. Cari nilai yang kurang menggunakan identitas kuadrat / segitiga pembantu:</p>
+                            <p class="font-code text-cyan-400">$\\cos A = \\frac{4}{5}$ (Kuadran I → positif)</p>
+                            <p class="font-code text-pink-400">$\\sin B = \\frac{12}{13}$ (Kuadran II → sinus tetap positif)</p>
+                            <p>2. Masukkan ke rumus cosinus jumlah:</p>
+                            <p class="font-code">$$\\cos(A + B) = \\cos A \\cos B - \\sin A \\sin B$$</p>
+                            <p class="font-code">$$= \\left(\\frac{4}{5}\\right)\\left(-\\frac{5}{13}\\right) - \\left(\\frac{3}{5}\\right)\\left(\\frac{12}{13}\\right) = -\\frac{20}{65} - \\frac{36}{65} = -\\frac{56}{65}$$</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 26,
+                title: "Latihan Sektor 1: Menghitung Nilai Cos 105°",
+                type: "quiz",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-300 font-bold">Gunakan rumus $\\cos(60^\\circ + 45^\\circ)$ untuk menghitung nilai eksaknya.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="answerLatihan(1, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-cyan-400 transition">
+                                A. $\\frac{1}{4}(\\sqrt{6} + \\sqrt{2})$
+                            </button>
+                            <button onclick="answerLatihan(1, true)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-cyan-400 transition">
+                                B. $\\frac{1}{4}(\\sqrt{2} - \\sqrt{6})$
+                            </button>
+                            <button onclick="answerLatihan(1, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-cyan-400 transition">
+                                C. $-\\frac{1}{4}(\\sqrt{6} + \\sqrt{2})$
+                            </button>
+                            <button onclick="answerLatihan(1, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-cyan-400 transition">
+                                D. $\\frac{1}{2}(\\sqrt{2} - \\sqrt{6})$
+                            </button>
+                        </div>
+                        <div id="latih1-feedback" class="mt-4 hidden p-3 rounded text-sm font-code"></div>
+                    </div>
+                `
+            },
+            {
+                id: 27,
+                title: "Latihan Sektor 2: Menyederhanakan Ekspresi",
+                type: "quiz",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-300">Sederhanakan bentuk gelombang berikut ini:</p>
+                        <div class="p-3 bg-gray-900 rounded text-center text-lg font-orbitron text-pink-400">
+                            $$\\cos 80^\\circ \\cos 20^\\circ + \\sin 80^\\circ \\sin 20^\\circ$$
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="answerLatihan(2, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-center font-orbitron hover:border-cyan-400 transition">
+                                A. $\\cos 100^\\circ$
+                            </button>
+                            <button onclick="answerLatihan(2, true)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-center font-orbitron hover:border-cyan-400 transition">
+                                B. $\\cos 60^\\circ$ (atau $\\frac{1}{2}$)
+                            </button>
+                            <button onclick="answerLatihan(2, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-center font-orbitron hover:border-cyan-400 transition">
+                                C. $\\sin 60^\\circ$
+                            </button>
+                            <button onclick="answerLatihan(2, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-center font-orbitron hover:border-cyan-400 transition">
+                                D. $1$
+                            </button>
+                        </div>
+                        <div id="latih2-feedback" class="mt-4 hidden p-3 rounded text-sm font-code"></div>
+                    </div>
+                `
+            },
+            {
+                id: 28,
+                title: "Latihan Sektor 3: Pembuktian Identitas Tangen",
+                type: "quiz",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-300">Nilai eksak dari $\\tan 15^\\circ$ adalah...</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="answerLatihan(3, true)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-sm font-orbitron hover:border-cyan-400 transition">
+                                A. $2 - \\sqrt{3}$
+                            </button>
+                            <button onclick="answerLatihan(3, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-sm font-orbitron hover:border-cyan-400 transition">
+                                B. $2 + \\sqrt{3}$
+                            </button>
+                            <button onclick="answerLatihan(3, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-sm font-orbitron hover:border-cyan-400 transition">
+                                C. $\\sqrt{3} - 2$
+                            </button>
+                            <button onclick="answerLatihan(3, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-sm font-orbitron hover:border-cyan-400 transition">
+                                D. $\\frac{1}{2}(2 - \\sqrt{3})$
+                            </button>
+                        </div>
+                        <div id="latih3-feedback" class="mt-4 hidden p-3 rounded text-sm font-code"></div>
+                    </div>
+                `
+            },
+            // SECTOR 05: REFLECTION, SUMMARIZATION & GRADUATION
+            {
+                id: 29,
+                title: "Refleksi Navigator: Di Mana Posisi Pemahamanmu?",
+                type: "reflection",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-300">Gunakan scanner emosi berikut untuk mengevaluasi seberapa siap kamu menghadapi Ujian Sertifikasi Boss Fight di halaman selanjutnya.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <button onclick="selectRating('Sangat Siap!', 'EXCELLENT', 50)" class="p-4 bg-gray-900 border border-green-500/20 rounded-xl hover:bg-green-500/10 transition text-left">
+                                <span class="text-2xl block">🔥</span>
+                                <span class="font-orbitron font-bold text-green-400 block">Sangat Siap!</span>
+                                <span class="text-xs text-gray-400 font-code">Saya sudah paham seluruh formula dan siap tempur.</span>
+                            </button>
+                            <button onclick="selectRating('Butuh Latihan', 'COMPATIBLE', 20)" class="p-4 bg-gray-900 border border-yellow-500/20 rounded-xl hover:bg-yellow-500/10 transition text-left">
+                                <span class="text-2xl block">⚡</span>
+                                <span class="font-orbitron font-bold text-yellow-400 block">Butuh Latihan</span>
+                                <span class="text-xs text-gray-400 font-code">Saya mengerti polanya, tapi masih agak lambat menghitung perkalian akar.</span>
+                            </button>
+                            <button onclick="selectRating('Harus Review', 'CRITICAL_LEVEL', 0)" class="p-4 bg-gray-900 border border-red-500/20 rounded-xl hover:bg-red-500/10 transition text-left">
+                                <span class="text-2xl block">🛑</span>
+                                <span class="font-orbitron font-bold text-red-400 block">Harus Review</span>
+                                <span class="text-xs text-gray-400 font-code">Saya masih bingung membedakan kapan memakai tanda plus atau minus.</span>
+                            </button>
+                        </div>
+                        <div class="bg-gray-900/40 p-3 rounded border border-gray-800 text-center text-xs font-code text-cyan-400" id="rating-feedback">
+                            Status Terkini: Silakan klik salah satu kartu scanner di atas.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 30,
+                title: "Kesimpulan & Peta Konsep Akhir",
+                type: "info",
+                content: `
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-orbitron font-bold text-cyan-400">CONCISE CHEAT-SHEET</h3>
+                        <p class="text-sm text-gray-300">Berikut adalah intisari dari perjalanan misi pembelajaran kita:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-3 bg-gray-900/60 rounded-lg border border-cyan-500/10 text-center">
+                                <span class="font-orbitron font-bold text-pink-500 block">SINUS</span>
+                                <p class="text-xs text-gray-400 text-slate-300">Adil & Konsisten</p>
+                                <p class="text-[11px] font-code text-slate-400">$$\\sin\\cos \\pm \\cos\\sin$$</p>
+                            </div>
+                            <div class="p-3 bg-gray-900/60 rounded-lg border border-cyan-500/10 text-center">
+                                <span class="font-orbitron font-bold text-pink-500 block">COSINUS</span>
+                                <p class="text-xs text-gray-400 text-slate-300">Egois & Pemberontak</p>
+                                <p class="text-[11px] font-code text-slate-400">$$\\cos\\cos \\mp \\sin\\sin$$</p>
+                            </div>
+                            <div class="p-3 bg-gray-900/60 rounded-lg border border-cyan-500/10 text-center">
+                                <span class="font-orbitron font-bold text-pink-500 block">TANGEN</span>
+                                <p class="text-xs text-gray-400 text-slate-300">Pecahan Simetris</p>
+                                <p class="text-[11px] font-code text-slate-400">$$\\frac{\\tan \\pm \\tan}{1 \\mp \\tan\\tan}$$</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 italic text-center mt-2">Selanjutnya, kamu akan diuji dalam simulasi pertempuran antariksa!</p>
+                    </div>
+                `
+            },
+            {
+                id: 31,
+                title: "BOSS FIGHT - Quest 1/4: Tembakan Presisi",
+                type: "boss-exam",
+                content: `
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center bg-red-950/20 border border-red-500/30 p-3 rounded">
+                            <span class="text-xs font-orbitron text-red-500 font-bold">MONSTER: CRITICAL CORE</span>
+                            <span class="text-xs font-code text-yellow-500">REWARD: +100 XP</span>
+                        </div>
+                        <p class="text-sm text-gray-200">
+                            Untuk menghancurkan core perisai pelindung musuh, kapal tempurmu harus melepaskan tembakan pulsa dengan sudut sinus $\\theta = \\sin 105^\\circ$. Berapa energi frekuensi yang tepat?
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="answerBoss(1, true)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-red-500 transition">
+                                A. $\\frac{1}{4}(\\sqrt{6} + \\sqrt{2})$
+                            </button>
+                            <button onclick="answerBoss(1, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-red-500 transition">
+                                B. $\\frac{1}{4}(\\sqrt{6} - \\sqrt{2})$
+                            </button>
+                        </div>
+                        <div id="boss-feedback-1" class="hidden p-2 rounded text-xs font-code"></div>
+                    </div>
+                `
+            },
+            {
+                id: 32,
+                title: "BOSS FIGHT - Quest 2/4: Frekuensi Selisih",
+                type: "boss-exam",
+                content: `
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center bg-red-950/20 border border-red-500/30 p-3 rounded">
+                            <span class="text-xs font-orbitron text-red-500 font-bold">MONSTER: DREADNOUGHT WARSHIP</span>
+                            <span class="text-xs font-code text-yellow-500">REWARD: +150 XP</span>
+                        </div>
+                        <p class="text-sm text-gray-200">
+                            Hitung nilai kosinus selisih $\\cos(60^\\circ - 45^\\circ)$. Nilai eksak tersebut digunakan untuk meluncurkan misil pengecoh radar.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="answerBoss(2, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-red-500 transition">
+                                A. $\\frac{1}{4}(\\sqrt{6} - \\sqrt{2})$
+                            </button>
+                            <button onclick="answerBoss(2, true)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-red-500 transition">
+                                B. $\\frac{1}{4}(\\sqrt{6} + \\sqrt{2})$
+                            </button>
+                        </div>
+                        <div id="boss-feedback-2" class="hidden p-2 rounded text-xs font-code"></div>
+                    </div>
+                `
+            },
+            {
+                id: 33,
+                title: "BOSS FIGHT - Quest 3/4: Sudut Lancip Aljabar",
+                type: "boss-exam",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-200">
+                            Jika $\\sin A = \\frac{3}{5}$ ($A$ lancip) dan $\\sin B = \\frac{5}{13}$ ($B$ lancip), berapa nilai $\\sin(A-B)$?
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="answerBoss(3, true)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-red-500 transition">
+                                A. $\\frac{16}{65}$
+                            </button>
+                            <button onclick="answerBoss(3, false)" class="p-3 bg-gray-900 border border-gray-800 rounded-lg text-left text-xs font-orbitron hover:border-red-500 transition">
+                                B. $\\frac{56}{65}$
+                            </button>
+                        </div>
+                        <div id="boss-feedback-3" class="hidden p-2 rounded text-xs font-code"></div>
+                    </div>
+                `
+            },
+            {
+                id: 34,
+                title: "BOSS FIGHT - Quest 4/4: Pembelokan Cahaya",
+                type: "boss-exam",
+                content: `
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-200">
+                            Evaluasi kebenaran identitas: $\\cos(90^\\circ - x) = \\sin x$. Apakah pernyataan ini benar secara matematis berdasarkan rumus selisih sudut?
+                        </p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="answerBoss(4, true)" class="p-4 bg-gray-900 border border-gray-800 rounded-xl hover:border-red-500 text-center font-orbitron">
+                                BENAR
+                            </button>
+                            <button onclick="answerBoss(4, false)" class="p-4 bg-gray-900 border border-gray-800 rounded-xl hover:border-red-500 text-center font-orbitron">
+                                SALAH
+                            </button>
+                        </div>
+                        <div id="boss-feedback-4" class="hidden p-2 rounded text-xs font-code"></div>
+                    </div>
+                `
+            },
+            {
+                id: 35,
+                title: "Upacara Kelulusan Navigator Kosmik",
+                type: "graduation",
+                content: `
+                    <div class="text-center space-y-6">
+                        <div class="relative inline-block">
+                            <!-- Glowing Certificate Badge icon with inline SVG -->
+                            <svg class="w-24 h-24 mx-auto animate-bounce text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="7"/>
+                                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <h2 class="text-3xl font-orbitron font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500 neon-text-pink">SERTIFIKAT KELULUSAN</h2>
+                            <p class="text-sm text-gray-300">Selamat! Lisensi Keahlian Navigasi Kosmik Anda telah diterbitkan.</p>
+                        </div>
+                        <!-- Decorative Certificate Box -->
+                        <div class="p-6 bg-gray-900/80 border-2 border-yellow-500/40 rounded-xl max-w-lg mx-auto space-y-4 relative">
+                            <span class="text-xs text-yellow-400 font-code tracking-widest block">[ OFFICIAL COSMIC LICENSE ]</span>
+                            <p class="text-xl font-orbitron text-cyan-400 font-bold" id="cert-nav-name">AstralRanger</p>
+                            <p class="text-xs text-gray-400 leading-relaxed max-w-md mx-auto font-code">
+                                Dinyatakan kompeten dalam mengoperasikan kalkulasi matematika tingkat menengah: <br>
+                                <span class="text-pink-400 font-bold">"RUMUS JUMLAH & SELISIH SUDUT TRIGONOMETRI"</span>
+                            </p>
+                            <div class="flex justify-between items-center text-[10px] text-gray-500 font-code pt-4 border-t border-gray-800">
+                                <span>DATE: 2026-06-23</span>
+                                <span>RATING: <span id="cert-rating" class="text-green-400 font-bold">COMPATIBLE</span></span>
+                            </div>
+                        </div>
+                        <button onclick="downloadCertMock()" class="px-6 py-2.5 bg-gradient-to-r from-yellow-500 to-amber-500 text-gray-950 font-bold font-orbitron rounded-lg shadow-lg hover:shadow-yellow-500/20 transition">
+                            UNDUH LISENSI CHIP (MOCK)
+                        </button>
+                    </div>
+                `
+            }
+        ];
+
+        // Fail-safe asynchrony math renderer function
+        function safeRenderMath(element) {
+            if (window.renderMathInElement) {
+                try {
+                    renderMathInElement(element, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false}
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {
+                    console.error("KaTeX custom rendering failed:", e);
+                }
+            } else {
+                // If script hasn't fully parsed, try again shortly
+                setTimeout(() => safeRenderMath(element), 100);
+            }
+        }
+
+        // Slide render controller
+        function renderSlide() {
+            const slide = slides[currentSlide];
+            const container = document.getElementById("slide-content");
+            
+            // Render specific template
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                        <h2 class="text-2xl font-orbitron font-bold text-cyan-400 tracking-wide">${slide.title}</h2>
+                        <span class="px-2.5 py-0.5 bg-cyan-950 text-cyan-400 text-xs font-code rounded border border-cyan-500/20">SEKTOR ${Math.ceil((currentSlide+1)/7)}</span>
+                    </div>
+                    <div class="py-2">
+                        ${slide.content}
+                    </div>
+                </div>
+            `;
+
+            // Setup state indicators
+            document.getElementById("page-num-indicator").innerText = `PAGE ${currentSlide + 1}/${slides.length}`;
+            
+            // Progress Bar
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            document.getElementById("progress-bar").style.width = `${progress}%`;
+            document.getElementById("progress-percent").innerText = `${Math.round(progress)}%`;
+
+            // Back button control
+            document.getElementById("btn-prev").disabled = (currentSlide === 0);
+            
+            // Run secure LaTeX formula rendering
+            safeRenderMath(container);
+
+            // Init slide specific animations / code
+            if (slide.type === "interactive-unit-circle") {
+                drawProofCircle();
+            } else if (slide.type === "calculator") {
+                runCalcTrig();
+            } else if (slide.type === "graduation") {
+                const navField = document.getElementById("nav-name");
+                document.getElementById("cert-nav-name").innerText = navField ? navField.value : "AstralRanger";
+                document.getElementById("cert-rating").innerText = document.getElementById("rating-text").innerText;
+            }
+
+            // Sync slide selector dropdown
+            document.getElementById("slide-selector").value = currentSlide;
+            
+            // Auto-trigger Lucide Icons reload
+            lucide.createIcons();
+        }
+
+        // Navigation Actions
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                renderSlide();
+            }
+        }
+
+        // Back Navigation Actions
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderSlide();
+            }
+        }
+
+        // Jump to any slide directly
+        function jumpToSlide(index) {
+            currentSlide = parseInt(index);
+            renderSlide();
+        }
+
+        // Populate Sektor dropdown options
+        function buildDropdown() {
+            const select = document.getElementById("slide-selector");
+            select.innerHTML = "";
+            slides.forEach((slide, index) => {
+                const opt = document.createElement("option");
+                opt.value = index;
+                opt.innerText = `${index + 1}. ${slide.title.substring(0, 24)}...`;
+                select.appendChild(opt);
+            });
+        }
+
+        // --- INTERACTIVE FEATURES CODE ---
+
+        // Name / Profile Input
+        function saveProfile() {
+            const name = document.getElementById("nav-name").value.trim();
+            if (name === "") {
+                alert("Panggilan navigasi tidak boleh kosong!");
+                return;
+            }
+            xp += 100;
+            updateXP();
+            nextSlide();
+        }
+
+        function updateXP() {
+            document.getElementById("xp-counter").innerText = `${xp} XP`;
+        }
+
+        // Recall 1
+        function answerRecall(isCorrect) {
+            const feedback = document.getElementById("recall-feedback");
+            feedback.classList.remove("hidden");
+            if (isCorrect) {
+                feedback.innerHTML = "🎯 Sempurna! Anda mengingat identitas kuadrat dasar.";
+                feedback.className = "mt-4 p-3 rounded-lg text-sm font-code bg-green-950/40 border border-green-500/30 text-green-400";
+                xp += 150;
+                updateXP();
+            } else {
+                feedback.innerHTML = "❌ Salah. Silakan ingat kembali materi identitas trigonometri.";
+                feedback.className = "mt-4 p-3 rounded-lg text-sm font-code bg-red-950/40 border border-red-500/30 text-red-400";
+            }
+        }
+
+        // Recall 2
+        function answerRecall2(selected) {
+            const feedback = document.getElementById("recall2-feedback");
+            feedback.classList.remove("hidden");
+            if (selected === 'sin') {
+                feedback.innerHTML = "🎯 Tepat Sekali! Kuadran II (90° sampai 180°) adalah wilayah kekuasaan Sinus.";
+                feedback.className = "mt-4 p-3 rounded-lg text-sm font-code bg-green-950/40 border border-green-500/30 text-green-400";
+                xp += 150;
+                updateXP();
+            } else {
+                feedback.innerHTML = "❌ Salah. Nilai itu bernilai negatif di Kuadran II.";
+                feedback.className = "mt-4 p-3 rounded-lg text-sm font-code bg-red-950/40 border border-red-500/30 text-red-400";
+            }
+        }
+
+        // Set Up Angle Quiz
+        function answerSetupAngle(isCorrect) {
+            const feedback = document.getElementById("setup-feedback");
+            feedback.classList.remove("hidden");
+            if (isCorrect) {
+                feedback.innerHTML = "🎯 Jenius! $120^\\circ$ (kuadran II) dan $45^\\circ$ adalah sudut istimewa yang mudah dihitung.";
+                feedback.className = "mt-4 p-3 rounded-lg text-sm font-code bg-green-950/40 border border-green-500/30 text-green-400";
+                safeRenderMath(feedback);
+                xp += 200;
+                updateXP();
+            } else {
+                feedback.innerHTML = "❌ Kurang tepat. Pilihlah kombinasi sudut istimewa murni agar mudah dicari nilainya.";
+                feedback.className = "mt-4 p-3 rounded-lg text-sm font-code bg-red-950/40 border border-red-500/30 text-red-400";
+            }
+        }
+
+        // Unit Circle Geometrical Proof Canvas Simulation
+        function drawProofCircle() {
+            const canvas = document.getElementById("proofCanvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            
+            const alphaDeg = parseFloat(document.getElementById("slide-alpha").value);
+            const betaDeg = parseFloat(document.getElementById("slide-beta").value);
+            
+            document.getElementById("val-alpha").innerText = alphaDeg;
+            document.getElementById("val-beta").innerText = betaDeg;
+            
+            const alpha = (alphaDeg * Math.PI) / 180;
+            const beta = (betaDeg * Math.PI) / 180;
+            
+            const centerX = 30;
+            const centerY = 210;
+            const radius = 160;
+            
+            // Clear
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw Grid lines
+            ctx.strokeStyle = "rgba(255,255,255,0.05)";
+            ctx.lineWidth = 1;
+            for(let i=0; i<canvas.width; i+=20) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
+            }
+            
+            // Base X Axis
+            ctx.strokeStyle = "#4b5563";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(centerX + radius + 20, centerY);
+            ctx.stroke();
+            
+            // Sector Alpha Area Line (Cyan)
+            const x1 = centerX + radius * Math.cos(alpha);
+            const y1 = centerY - radius * Math.sin(alpha);
+            ctx.strokeStyle = "#06b6d4";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+            
+            // Sector Alpha + Beta Line (Pink)
+            const x2 = centerX + radius * Math.cos(alpha + beta);
+            const y2 = centerY - radius * Math.sin(alpha + beta);
+            ctx.strokeStyle = "#ec4899";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            
+            // Arc representing angles
+            ctx.strokeStyle = "#06b6d4";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 50, 0, -alpha, true);
+            ctx.stroke();
+            
+            ctx.strokeStyle = "#ec4899";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 70, -alpha, -(alpha+beta), true);
+            ctx.stroke();
+            
+            // Text Label
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "12px Orbitron";
+            ctx.fillText("α", centerX + 60, centerY - 15);
+            ctx.fillText("β", centerX + 50, centerY - 45);
+        }
+
+        // Custom Trigonometry Calculator Parser
+        function runCalcTrig() {
+            const angleA = parseInt(document.getElementById("calc-angle-a").value);
+            const angleB = parseInt(document.getElementById("calc-angle-b").value);
+            
+            const radA = (angleA * Math.PI) / 180;
+            const radB = (angleB * Math.PI) / 180;
+            
+            const sinAdd = Math.sin(radA + radB).toFixed(4);
+            const cosAdd = Math.cos(radA + radB).toFixed(4);
+            const tanAdd = Math.tan(radA + radB).toFixed(4);
+            
+            document.getElementById("out-sin-add").innerText = `${sinAdd} (sin(${angleA + angleB}°))`;
+            document.getElementById("out-cos-add").innerText = `${cosAdd} (cos(${angleA + angleB}°))`;
+            document.getElementById("out-tan-add").innerText = `${tanAdd} (tan(${angleA + angleB}°))`;
+        }
+
+        // Sektor Practice Exercises Answers
+        function answerLatihan(num, isCorrect) {
+            const feedback = document.getElementById(`latih${num}-feedback`);
+            feedback.classList.remove("hidden");
+            if (isCorrect) {
+                feedback.innerHTML = "🎯 Benar! Perhitungan kamu luar biasa presisi.";
+                feedback.className = "mt-4 p-3 rounded text-sm font-code bg-green-950/40 border border-green-500/30 text-green-400";
+                xp += 250;
+                updateXP();
+            } else {
+                feedback.innerHTML = "❌ Salah. Silakan hitung kembali dengan sabar di kertas coretan.";
+                feedback.className = "mt-4 p-3 rounded text-sm font-code bg-red-950/40 border border-red-500/30 text-red-400";
+            }
+        }
+
+        // Self Assessment Scanner
+        function selectRating(status, ratingCode, bonusXP) {
+            document.getElementById("rating-text").innerText = ratingCode;
+            document.getElementById("rating-feedback").innerHTML = `Scanner Sukses! Status Kamu: <strong>${status}</strong> (+${bonusXP} XP).`;
+            xp += bonusXP;
+            updateXP();
+        }
+
+        // Boss Fight Final Exam Handler
+        function answerBoss(questNum, isCorrect) {
+            const feedback = document.getElementById(`boss-feedback-${questNum}`);
+            feedback.classList.remove("hidden");
+            if (isCorrect) {
+                feedback.innerHTML = "💥 KERUSAKAN TOTAL! Tembakanmu tepat mengenai sistem inti musuh.";
+                feedback.className = "p-2 rounded text-xs font-code bg-green-900/30 border border-green-500/40 text-green-400";
+                if (!scoreQuest[questNum-1]) {
+                    xp += 150;
+                    scoreQuest[questNum-1] = true;
+                    updateXP();
+                }
+            } else {
+                feedback.innerHTML = "🛡️ TEMBAKAN MELESET! Perisai musuh menangkis serangan.";
+                feedback.className = "p-2 rounded text-xs font-code bg-red-900/30 border border-red-500/40 text-red-400";
+            }
+        }
+
+        // Fake Download PDF Mock Trigger
+        function downloadCertMock() {
+            const overlay = document.createElement("div");
+            overlay.className = "fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4";
+            overlay.innerHTML = `
+                <div class="bg-gray-950 border border-yellow-500/40 p-6 rounded-xl max-w-sm text-center space-y-4">
+                    <p class="text-3xl">💾</p>
+                    <h3 class="font-orbitron font-bold text-yellow-400 text-lg">PROSES DOWNLOAD DIMULAI</h3>
+                    <p class="text-xs text-gray-400 font-code">
+                        Chip sertifikat kelulusan dalam bentuk format matriks holografis digital sedang diunduh ke memori deck lokal Anda.
+                    </p>
+                    <button id="btn-close-modal" class="px-4 py-1.5 bg-yellow-500 text-gray-950 font-bold text-xs rounded hover:bg-yellow-400 transition">
+                        TUTUP DOKUMEN
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            document.getElementById("btn-close-modal").onclick = function() {
+                overlay.remove();
+            };
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            buildDropdown();
+            renderSlide();
+        };
+    </script>
+</body>
+</html>
